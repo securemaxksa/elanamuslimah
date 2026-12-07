@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { getSiteSettings } from '../lib/sanity';
+import { getCustomPages, getSiteSettings } from '../lib/sanity';
 
 interface Props {
   title: string;
@@ -14,7 +14,7 @@ const {
   ogImage = '/images/hero-sisterhood.webp',
 } = Astro.props;
 
-const settings = await getSiteSettings();
+const [settings, customPages] = await Promise.all([getSiteSettings(), getCustomPages()]);
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
@@ -25,7 +25,14 @@ const navLinks = [
   { label: 'Services', href: '/services' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
+  ...customPages
+    .filter((p) => p.showInHeader)
+    .map((p) => ({ label: p.navLabel, href: `/${p.slug}` })),
 ];
+
+const footerCustomLinks = customPages
+  .filter((p) => p.showInFooter)
+  .map((p) => ({ label: p.navLabel, href: `/${p.slug}` }));
 ---
 
 <!doctype html>
@@ -183,6 +190,9 @@ const navLinks = [
             <li><a href="/blog" class="hover:text-cream transition-colors">Reflections & Blog</a></li>
             <li><a href="/register" class="hover:text-cream transition-colors">Course & Event Registration</a></li>
             <li><a href="/contact" class="hover:text-cream transition-colors">Contact & Enquiries</a></li>
+            {footerCustomLinks.map((link) => (
+              <li><a href={link.href} class="hover:text-cream transition-colors">{link.label}</a></li>
+            ))}
             <li>
               <a href="/admin" class="hover:text-gold transition-colors text-cream/65">
                 Team Admin Login

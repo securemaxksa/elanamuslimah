@@ -100,3 +100,50 @@ export interface SiteSettings {
   headquarters: string;
   adminStudioUrl: string;
 }
+
+export interface RichTextBlockItem {
+  style: string;
+  listItem?: string;
+  text: string;
+}
+
+export type PageSection =
+  | {
+      type: 'richTextSection';
+      heading?: string;
+      blocks: RichTextBlockItem[];
+    }
+  | {
+      type: 'imageTextSection';
+      heading: string;
+      body: string;
+      imageUrl: string;
+      imagePosition: 'left' | 'right';
+      ctaLabel?: string;
+      ctaHref?: string;
+    }
+  | {
+      type: 'cardsSection';
+      heading?: string;
+      cards: { title: string; body: string }[];
+    }
+  | {
+      type: 'ctaSection';
+      heading: string;
+      body?: string;
+      ctaLabel: string;
+      ctaHref: string;
+    };
+
+export interface CustomPage {
+  slug: string;
+  title: string;
+  description?: string;
+  showInHeader: boolean;
+  showInFooter: boolean;
+  navLabel: string;
+  heroEyebrow?: string;
+  heroSubtitle?: string;
+  heroImageUrl?: string;
+  sections: PageSection[];
+}

@@ -8,6 +8,8 @@ import type {
   BlogPost,
   Testimonial,
   SiteSettings,
+  CustomPage,
+  PageSection,
 } from './types';
 import {
   fallbackSlides,
@@ -45,14 +47,23 @@ function resolveImage(source: unknown, fallbackPath: string, width = 1200): stri
   }
 }
 
+const buildQueryCache = new Map<string, Promise<unknown>>();
+
 async function safeFetch<T>(query: string): Promise<T | null> {
   if (!sanityClient) return null;
-  try {
-    return await sanityClient.fetch<T>(query);
-  } catch (err) {
-    console.warn('[Sanity] Falling back to bundled data:', err);
-    return null;
+  if (import.meta.env.PROD && buildQueryCache.has(query)) {
+    return buildQueryCache.get(query) as Promise<T | null>;
   }
+  const req = sanityClient
+    .fetch<T>(query)
+    .catch((err) => {
+      console.warn('[Sanity] Falling back to bundled data:', err);
+      return null;
+    });
+  if (import.meta.env.PROD) {
+    buildQueryCache.set(query, req);
+  }
+  return req;
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -200,4 +211,90 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     quote: d.quote || '',
     category: d.category || 'sisters',
   }));
+}
+
+const RESERVED_CUSTOM_SLUGS = new Set([
+  'about',
+  'courses',
+  'events',
+  'services',
+  'blog',
+  'contact',
+  'register',
+  'admin',
+  'api',
+]);
+
+export async function getCustomPages(): Promise<CustomPage[]> {
+  const docs = await safeFetch<Record<string, any>[]>(
+    `*[_type == "customPage" && defined(slug.current)] | order(_createdAt asc)`
+  );
+  if (!docs || docs.length === 0) return [];
+
+  return docs
+    .filter((d) => {
+      const s = String(d.slug?.current || '').toLowerCase();
+      return s && !RESERVED_CUSTOM_SLUGS.has(s);
+    })
+    .map((d) => {
+      const rawSections = Array.isArray(d.sections) ? d.sections : [];
+      const sections: PageSection[] = rawSections
+        .map((sec: any): PageSection | null => {
+          if (sec._type === 'richTextSection') {
+            const blocks = (Array.isArray(sec.content) ? sec.content : []).map((b: any) => ({
+              style: b.style || 'normal',
+              listItem: b.listItem,
+              text: Array.isArray(b.children)
+                ? b.children.map((c: any) => c.text || '').join('')
+                : '',
+            })).filter((b: any) => b.text);
+            return { type: 'richTextSection', heading: sec.heading, blocks };
+          }
+          if (sec._type === 'imageTextSection') {
+            return {
+              type: 'imageTextSection',
+              heading: sec.heading || '',
+              body: sec.body || '',
+              imageUrl: resolveImage(sec.image, '/images/authentic-knowledge.webp', 900),
+              imagePosition: sec.imagePosition === 'right' ? 'right' : 'left',
+              ctaLabel: sec.ctaLabel,
+              ctaHref: sec.ctaHref,
+            };
+          }
+          if (sec._type === 'cardsSection') {
+            return {
+              type: 'cardsSection',
+              heading: sec.heading,
+              cards: (Array.isArray(sec.cards) ? sec.cards : []).map((c: any) => ({
+                title: c.title || '',
+                body: c.body || '',
+              })),
+            };
+          }
+          if (sec._type === 'ctaSection') {
+            return {
+              type: 'ctaSection',
+              heading: sec.heading || '',
+              body: sec.body,
+              ctaLabel: sec.ctaLabel || 'Learn More',
+              ctaHref: sec.ctaHref || '/register',
+            };
+          }
+          return null;
+        })
+        .filter((s: PageSection | null): s is PageSection => s !== null);
+
+      return {
+        slug: String(d.slug.current).toLowerCase(),
+        title: d.title || 'Page',
+        description: d.description,
+        showInHeader: Boolean(d.showInHeader),
+        showInFooter: d.showInFooter !== false,
+        navLabel: d.navLabel || d.title || 'Page',
+        heroEyebrow: d.heroEyebrow,
+        heroSubtitle: d.heroSubtitle,
+        heroImageUrl: d.heroImage ? resolveImage(d.heroImage, '/images/hero-sisterhood.webp', 1200) : undefined,
+        sections,
+      };
+    });
 }
