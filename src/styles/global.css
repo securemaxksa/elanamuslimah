@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #111E64;
+  --color-navy-dark: #0B1445;
+  --color-navy-soft: #243382;
+  --color-sand: #ECDFD6;
+  --color-cream: #F6F3EE;
+  --color-ice: #F5F7FA;
+  --color-gold: #C89B3C;
+  --color-teal: #2E6F73;
+  --color-ink: #1C2333;
+  --color-muted: #525B70;
+
+  --font-display: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-accent: "Nunito", system-ui, -apple-system, sans-serif;
+  --font-body: "Roboto", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background-color: var(--color-cream);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-navy);
+    letter-spacing: -0.015em;
+  }
+}
+
+.section-shell {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .section-shell {
+    padding-inline: 2rem;
+  }
+}
+
+/* Subtle Islamic geometric dot/lattice accent */
+.bg-sacred-pattern {
+  background-image: radial-gradient(rgba(17, 30, 100, 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+}

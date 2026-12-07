@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteSettings } from '../lib/sanity';
+
+const settings = await getSiteSettings();
+---
+
+<BaseLayout title="Contact Us" description="Reach out to Élana Muslimah via WhatsApp, phone, or our online enquiry form.">
+  <section class="bg-navy text-cream py-16">
+    <div class="section-shell max-w-4xl">
+      <span class="text-xs font-accent font-bold uppercase tracking-widest text-gold">
+        Get in Touch
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-display font-bold text-cream mt-2">
+        Contact & Enquiries
+      </h1>
+      <p class="mt-4 text-cream/85 text-base sm:text-lg">
+        Have a question about upcoming batches, kids assessments, or counselling? Reach out directly—our team is happy to assist.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-cream">
+    <div class="section-shell grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl border border-navy/10 p-6 space-y-4 shadow-sm">
+          <h2 class="font-display font-bold text-xl text-navy">Direct Contact</h2>
+          <div class="space-y-2 text-sm text-muted">
+            <p><strong class="text-navy">Headquarters:</strong> {settings.headquarters}</p>
+            <p>
+              <strong class="text-navy">Email:</strong>{' '}
+              <a href={`mailto:${settings.email}`} class="text-teal font-semibold hover:underline">
+                {settings.email}
+              </a>
+            </p>
+            {settings.phones.map((phone) => (
+              <p>
+                <strong class="text-navy">Phone / WhatsApp:</strong>{' '}
+                <a href={`tel:${phone.replace(/\s+/g, '')}`} class="text-teal font-semibold hover:underline">
+                  {phone}
+                </a>
+              </p>
+            ))}
+          </div>
+
+          <div class="pt-3 flex flex-col gap-2.5">
+            <a
+              href={settings.whatsappCommunityUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-center bg-teal hover:bg-teal/90 text-white font-accent font-semibold text-sm py-3 px-4 rounded-xl"
+            >
+              Join General WhatsApp Group
+            </a>
+            <a
+              href={settings.kidsEnquiryWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-center bg-sand hover:bg-sand/80 text-navy font-accent font-semibold text-sm py-3 px-4 rounded-xl"
+            >
+              Kids Enquiry WhatsApp Group
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-navy/10 p-6 space-y-3 shadow-sm">
+          <h3 class="font-display font-bold text-lg text-navy">Follow Élana Muslimah</h3>
+          <div class="flex gap-3">
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-full bg-ice text-navy font-accent font-semibold text-xs hover:bg-sand"
+            >
+              Instagram
+            </a>
+            <a
+              href={settings.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-full bg-ice text-navy font-accent font-semibold text-xs hover:bg-sand"
+            >
+              Facebook
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-navy/10 p-6 sm:p-9 shadow-sm">
+        <h2 class="font-display font-bold text-2xl text-navy mb-2">Send an Enquiry</h2>
+        <p class="text-sm text-muted mb-6">We will respond via email or WhatsApp as soon as possible, in sha Allah.</p>
+
+        <form id="enquiry-form" class="space-y-4">
+          <input type="text" name="website_url" tabindex="-1" autocomplete="off" class="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="enq_name" class="block text-sm font-accent font-semibold text-navy mb-1">Name *</label>
+              <input id="enq_name" name="full_name" required type="text" class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label for="enq_email" class="block text-sm font-accent font-semibold text-navy mb-1">Email *</label>
+              <input id="enq_email" name="email" required type="email" class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="enq_phone" class="block text-sm font-accent font-semibold text-navy mb-1">WhatsApp / Phone</label>
+              <input id="enq_phone" name="phone" type="tel" class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label for="enq_subject" class="block text-sm font-accent font-semibold text-navy mb-1">Subject *</label>
+              <input id="enq_subject" name="subject" required type="text" placeholder="Course enquiry / Volunteer / Counselling" class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label for="enq_message" class="block text-sm font-accent font-semibold text-navy mb-1">Message *</label>
+            <textarea id="enq_message" name="message" required rows="4" class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm"></textarea>
+          </div>
+          <div id="enq-error" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5"></div>
+          <div id="enq-success" class="hidden text-sm text-teal bg-teal/10 border border-teal/20 rounded-xl px-4 py-3 font-semibold">
+            Jazakillahu Khayran! Your message has been sent.
+          </div>
+          <button id="enq-btn" type="submit" class="bg-navy hover:bg-navy-soft text-cream font-accent font-bold text-sm px-7 py-3 rounded-full cursor-pointer">
+            Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('enquiry-form') as HTMLFormElement | null;
+  const errBox = document.getElementById('enq-error');
+  const okBox = document.getElementById('enq-success');
+  const btn = document.getElementById('enq-btn') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !btn || !form.reportValidity()) return;
+    errBox?.classList.add('hidden');
+    okBox?.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    try {
+      const res = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Could not send enquiry.');
+      okBox?.classList.remove('hidden');
+      form.reset();
+    } catch (err: any) {
+      if (errBox) {
+        errBox.textContent = err?.message || 'Error sending message.';
+        errBox.classList.remove('hidden');
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Message';
+    }
+  });
+</script>

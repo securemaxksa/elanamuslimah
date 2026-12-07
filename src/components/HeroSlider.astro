@@ -1,0 +1,172 @@
+---
+import type { HeroSlide } from '../lib/types';
+
+interface Props {
+  slides: HeroSlide[];
+}
+
+const { slides } = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-navy-dark text-cream" aria-label="Featured highlights">
+  <div id="hero-slider" class="relative min-h-[580px] sm:min-h-[560px] lg:min-h-[600px]">
+    {slides.map((slide, idx) => (
+      <div
+        class:list={[
+          'hero-slide absolute inset-0 transition-opacity duration-300 ease-in-out',
+          idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none',
+        ]}
+        data-slide-index={idx}
+      >
+        <img
+          src={slide.imageUrl}
+          alt={slide.imageAlt}
+          width="1400"
+          height="900"
+          fetchpriority={idx === 0 ? 'high' : 'low'}
+          loading={idx === 0 ? 'eager' : 'lazy'}
+          class="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-navy-dark/92 via-navy-dark/78 to-navy-dark/45"></div>
+
+        <div class="relative z-10 h-full section-shell flex items-center pt-10 pb-16 sm:py-20 md:px-20">
+          <div class="max-w-2xl space-y-4 sm:space-y-5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/20 border border-gold/40 text-gold text-xs sm:text-sm font-accent font-semibold">
+              {slide.eyebrow}
+            </span>
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-display font-bold text-cream leading-tight">
+              {slide.title}
+            </h1>
+            <p class="text-sm sm:text-lg text-cream/85 leading-relaxed max-w-xl">
+              {slide.subtitle}
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3.5">
+              <a
+                href={slide.ctaHref}
+                class="inline-flex items-center gap-2 bg-gold hover:bg-gold/90 text-navy-dark font-accent font-bold text-sm sm:text-base px-6 py-3 rounded-full shadow-md transition-transform hover:-translate-y-0.5"
+              >
+                {slide.ctaLabel}
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              {slide.secondaryCtaLabel && slide.secondaryCtaHref && (
+                <a
+                  href={slide.secondaryCtaHref}
+                  target={slide.secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
+                  rel={slide.secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  class="inline-flex items-center gap-2 bg-white/12 hover:bg-white/22 border border-white/25 text-cream font-accent font-semibold text-sm sm:text-base px-6 py-3 rounded-full backdrop-blur-sm transition-colors"
+                >
+                  {slide.secondaryCtaLabel}
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+
+    {slides.length > 1 && (
+      <>
+        <button
+          id="hero-prev"
+          type="button"
+          aria-label="Previous slide"
+          class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-navy-dark/60 hover:bg-navy-dark/85 border border-white/20 text-cream items-center justify-center transition-colors cursor-pointer"
+        >
+          &#8592;
+        </button>
+        <button
+          id="hero-next"
+          type="button"
+          aria-label="Next slide"
+          class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-navy-dark/60 hover:bg-navy-dark/85 border border-white/20 text-cream items-center justify-center transition-colors cursor-pointer"
+        >
+          &#8594;
+        </button>
+
+        <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+          {slides.map((_, idx) => (
+            <button
+              type="button"
+              data-dot-index={idx}
+              aria-label={`Go to slide ${idx + 1}`}
+              class:list={[
+                'hero-dot h-2.5 rounded-full transition-all cursor-pointer',
+                idx === 0 ? 'w-8 bg-gold' : 'w-2.5 bg-white/45 hover:bg-white/75',
+              ]}
+            />
+          ))}
+        </div>
+      </>
+    )}
+  </div>
+</section>
+
+<script>
+  const slider = document.getElementById('hero-slider');
+  const slides = Array.from(document.querySelectorAll<HTMLElement>('.hero-slide'));
+  const dots = Array.from(document.querySelectorAll<HTMLElement>('.hero-dot'));
+  let current = 0;
+  let timer: number | undefined;
+
+  function showSlide(nextIdx: number) {
+    if (slides.length <= 1) return;
+    current = (nextIdx + slides.length) % slides.length;
+    slides.forEach((el, idx) => {
+      const active = idx === current;
+      el.classList.toggle('opacity-100', active);
+      el.classList.toggle('z-10', active);
+      el.classList.toggle('opacity-0', !active);
+      el.classList.toggle('z-0', !active);
+      el.classList.toggle('pointer-events-none', !active);
+    });
+    dots.forEach((dot, idx) => {
+      const active = idx === current;
+      dot.classList.toggle('w-8', active);
+      dot.classList.toggle('bg-gold', active);
+      dot.classList.toggle('w-2.5', !active);
+      dot.classList.toggle('bg-white/45', !active);
+    });
+  }
+
+  function startAuto() {
+    if (slides.length <= 1) return;
+    stopAuto();
+    timer = window.setInterval(() => showSlide(current + 1), 6000);
+  }
+
+  function stopAuto() {
+    if (timer) window.clearInterval(timer);
+  }
+
+  document.getElementById('hero-prev')?.addEventListener('click', () => {
+    showSlide(current - 1);
+    startAuto();
+  });
+  document.getElementById('hero-next')?.addEventListener('click', () => {
+    showSlide(current + 1);
+    startAuto();
+  });
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      showSlide(idx);
+      startAuto();
+    });
+  });
+
+  slider?.addEventListener('mouseenter', stopAuto);
+  slider?.addEventListener('mouseleave', startAuto);
+
+  let touchStartX = 0;
+  slider?.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0]?.screenX || 0;
+  }, { passive: true });
+  slider?.addEventListener('touchend', (e) => {
+    const diff = touchStartX - (e.changedTouches[0]?.screenX || 0);
+    if (Math.abs(diff) > 40) {
+      showSlide(diff > 0 ? current + 1 : current - 1);
+      startAuto();
+    }
+  }, { passive: true });
+
+  startAuto();
+</script>

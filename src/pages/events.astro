@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventCard from '../components/EventCard.astro';
+import { getEvents, getSiteSettings } from '../lib/sanity';
+
+const [events, settings] = await Promise.all([getEvents(), getSiteSettings()]);
+const upcoming = events.filter((e) => e.isUpcoming);
+const past = events.filter((e) => !e.isUpcoming);
+---
+
+<BaseLayout
+  title="Events & Meet & Greet"
+  description="Join Élana Muslimah's upcoming online workshops, free Islamic reminders, and in-person Sisters Meet & Greets."
+>
+  <section class="bg-navy text-cream py-16">
+    <div class="section-shell max-w-4xl">
+      <span class="text-xs font-accent font-bold uppercase tracking-widest text-gold">
+        Events & Gatherings
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-display font-bold text-cream mt-2">
+        Online Workshops & In-Person Meet & Greets
+      </h1>
+      <p class="mt-4 text-cream/85 text-base sm:text-lg leading-relaxed">
+        Step beyond the screen at our heartwarming Bangalore & Hyderabad Meet & Greets, or join interactive global online workshops from home.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 bg-cream">
+    <div class="section-shell">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">Open for Registration</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-navy mt-1">Upcoming Events</h2>
+        </div>
+        <a
+          href="/register?type=event"
+          class="bg-navy hover:bg-navy-soft text-cream font-accent font-semibold text-sm px-5 py-2.5 rounded-full"
+        >
+          Register for an Event
+        </a>
+      </div>
+
+      {upcoming.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {upcoming.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      ) : (
+        <div class="bg-white rounded-2xl p-8 text-center border border-navy/10">
+          <p class="text-muted">New events are being announced soon. Join our WhatsApp group for instant updates!</p>
+          <a
+            href={settings.whatsappCommunityUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block mt-4 bg-teal text-white font-accent font-semibold text-sm px-6 py-2.5 rounded-full"
+          >
+            Join WhatsApp Community
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {past.length > 0 && (
+    <section class="py-14 bg-ice">
+      <div class="section-shell">
+        <div class="mb-8">
+          <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">Memories & Highlights</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-navy mt-1">Past Gatherings Archive</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {past.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getBlogPosts } from '../../lib/sanity';
+import type { BlogPost } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const posts = await getBlogPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+---
+
+<BaseLayout title={post.title} description={post.excerpt} ogImage={post.imageUrl}>
+  <article class="py-12 sm:py-16 bg-cream">
+    <div class="section-shell max-w-3xl">
+      <a href="/blog" class="inline-flex items-center gap-1.5 text-sm font-accent font-semibold text-teal hover:underline mb-6">
+        &larr; Back to All Reflections
+      </a>
+
+      <div class="flex items-center gap-3 text-xs font-accent font-semibold text-teal">
+        <span>{post.category}</span>
+        <span>·</span>
+        <time datetime={post.publishedAt}>{post.publishedAt}</time>
+        {post.author && (
+          <>
+            <span>·</span>
+            <span>By {post.author}</span>
+          </>
+        )}
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-display font-bold text-navy mt-3 leading-tight">
+        {post.title}
+      </h1>
+
+      <img
+        src={post.imageUrl}
+        alt={post.title}
+        width="900"
+        height="506"
+        class="w-full h-72 sm:h-96 object-cover rounded-3xl my-8 shadow-md border-4 border-white"
+      />
+
+      <div class="bg-white rounded-3xl border border-navy/10 p-6 sm:p-10 space-y-5 text-ink/90 leading-relaxed text-base">
+        {post.body.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

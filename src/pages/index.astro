@@ -1,0 +1,248 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import CourseCard from '../components/CourseCard.astro';
+import EventCard from '../components/EventCard.astro';
+import {
+  getHeroSlides,
+  getCourses,
+  getEvents,
+  getTestimonials,
+  getSiteSettings,
+} from '../lib/sanity';
+
+const [slides, courses, events, testimonials, settings] = await Promise.all([
+  getHeroSlides(),
+  getCourses(),
+  getEvents(),
+  getTestimonials(),
+  getSiteSettings(),
+]);
+
+const featuredCourses = courses.filter((c) => c.featured).slice(0, 6);
+const upcomingEvents = events.filter((e) => e.isUpcoming).slice(0, 3);
+const featuredTestimonials = testimonials.slice(0, 3);
+
+const pillars = [
+  {
+    title: 'Authentic Knowledge',
+    description:
+      'Grounded in the Qur’an and authentic Sunnah under scholarly mentorship—reviewed for clarity, accuracy, and relevance.',
+    image: '/images/authentic-knowledge.webp',
+  },
+  {
+    title: 'Sisterhood & Bonding',
+    description:
+      'A nurturing global circle where sisters uplift one another, reflect together, and build lifelong faith-centered friendships.',
+    image: '/images/sisterhood-bonding.webp',
+  },
+  {
+    title: 'Peaceful Space',
+    description:
+      'A safe, warm learning sanctuary for women, youth, and children to ask questions, heal emotionally, and grow at their pace.',
+    image: '/images/peaceful-space.webp',
+  },
+];
+---
+
+<BaseLayout title="Home">
+  <HeroSlider slides={slides} />
+
+  <!-- Who We Are -->
+  <section class="py-16 sm:py-20 bg-cream bg-sacred-pattern">
+    <div class="section-shell grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 relative sm:mb-6 lg:mb-0">
+        <div class="rounded-3xl overflow-hidden shadow-lg border-4 border-white">
+          <img
+            src="/images/ramadan-quran.webp"
+            alt="Open Qur'an in peaceful lighting"
+            width="900"
+            height="615"
+            loading="lazy"
+            class="w-full h-80 sm:h-96 object-cover"
+          />
+        </div>
+        <div class="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:right-6 bg-navy text-cream px-5 py-3.5 rounded-2xl shadow-lg max-w-xs">
+          <p class="font-display font-bold text-sm text-gold">20+ Years of Teaching</p>
+          <p class="text-xs text-cream/85 mt-0.5">
+            Founded by Sister Ishraaq Hassan · Mentored by Shaikh Noor ul Hasan Madani
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 space-y-5">
+        <span class="inline-block text-xs font-accent font-bold uppercase tracking-widest text-teal">
+          Who We Are
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-display font-bold text-navy leading-tight">
+          Learn. Heal. Grow Together in the Light of the Qur’an.
+        </h2>
+        <p class="text-base text-muted leading-relaxed">
+          Élana Muslimah is an online Islamic education institute dedicated to nurturing women, youth, and children with authentic Qur’anic knowledge, Tajweed, Tafsir, Hifdh, and compassionate spiritual guidance.
+        </p>
+        <p class="text-base text-muted leading-relaxed">
+          Following the ‘Aqeedah of Ahlus Sunnah wal Jamaa’ah, we blend structured classical scholarship with a welcoming community that connects hearts worldwide.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a
+            href="/about"
+            class="inline-flex items-center gap-2 bg-navy hover:bg-navy-soft text-cream font-accent font-semibold text-sm px-6 py-3 rounded-full transition-colors"
+          >
+            Our Story & Mission &rarr;
+          </a>
+          <a
+            href="/services"
+            class="inline-flex items-center gap-2 bg-sand hover:bg-sand/80 text-navy font-accent font-semibold text-sm px-6 py-3 rounded-full transition-colors"
+          >
+            Explore Counselling & Buddies
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Courses -->
+  <section class="py-16 sm:py-20 bg-ice">
+    <div class="section-shell">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">
+            Structured Learning
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-navy mt-1">
+            Featured Courses
+          </h2>
+        </div>
+        <a
+          href="/courses"
+          class="inline-flex items-center gap-1.5 font-accent font-bold text-sm text-navy hover:text-teal transition-colors"
+        >
+          View All Courses &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {featuredCourses.map((course) => (
+          <CourseCard course={course} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Elana Muslimah -->
+  <section class="py-16 sm:py-20 bg-sand/45">
+    <div class="section-shell">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">
+          Why Élana Muslimah?
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-display font-bold text-navy mt-1">
+          Faith-Centered Education With Heart
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        {pillars.map((pillar) => (
+          <div class="bg-white rounded-2xl overflow-hidden border border-navy/10 shadow-sm">
+            <img
+              src={pillar.image}
+              alt={pillar.title}
+              width="900"
+              height="550"
+              loading="lazy"
+              class="w-full h-52 object-cover"
+            />
+            <div class="p-6">
+              <h3 class="font-display font-bold text-xl text-navy">{pillar.title}</h3>
+              <p class="text-sm text-muted mt-2.5 leading-relaxed">{pillar.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Upcoming Events -->
+  <section class="py-16 sm:py-20 bg-cream">
+    <div class="section-shell">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">
+            Gatherings & Workshops
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-display font-bold text-navy mt-1">
+            Upcoming Events & Meet & Greets
+          </h2>
+        </div>
+        <a
+          href="/events"
+          class="inline-flex items-center gap-1.5 font-accent font-bold text-sm text-navy hover:text-teal transition-colors"
+        >
+          See All Events &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {upcomingEvents.map((ev) => (
+          <EventCard event={ev} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="py-16 sm:py-20 bg-navy text-cream">
+    <div class="section-shell">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-accent font-bold uppercase tracking-widest text-gold">
+          Community Voices
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-display font-bold text-cream mt-1">
+          Real Sisters. Real Transformation.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {featuredTestimonials.map((t) => (
+          <blockquote class="bg-white/8 border border-white/15 rounded-2xl p-6 flex flex-col justify-between">
+            <p class="text-sm text-cream/90 leading-relaxed italic">“{t.quote}”</p>
+            <footer class="mt-5 pt-4 border-t border-white/10">
+              <p class="font-display font-bold text-sm text-gold">{t.name}</p>
+              <p class="text-xs text-cream/70">{t.role}</p>
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="py-16">
+    <div class="section-shell">
+      <div class="bg-gradient-to-br from-sand via-cream to-sand rounded-3xl border border-navy/15 p-8 sm:p-12 text-center max-w-4xl mx-auto shadow-sm">
+        <h2 class="text-2xl sm:text-4xl font-display font-bold text-navy">
+          Your Journey Starts Here
+        </h2>
+        <p class="text-muted mt-3 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+          Connect with sisters worldwide, enroll in our upcoming batches, or join our WhatsApp community for authentic Islamic reminders and updates.
+        </p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3.5">
+          <a
+            href="/register"
+            class="bg-navy hover:bg-navy-soft text-cream font-accent font-bold text-sm sm:text-base px-7 py-3.5 rounded-full transition-colors"
+          >
+            Enroll / Register Now
+          </a>
+          <a
+            href={settings.whatsappCommunityUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bg-teal hover:bg-teal/90 text-white font-accent font-bold text-sm sm:text-base px-7 py-3.5 rounded-full transition-colors"
+          >
+            Join WhatsApp Community
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

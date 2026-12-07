@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CourseCard from '../components/CourseCard.astro';
+import { getCourses, getTestimonials } from '../lib/sanity';
+
+const [courses, testimonials] = await Promise.all([getCourses(), getTestimonials()]);
+
+const openEnrollment = courses.filter((c) => c.audience.includes('open-enrollment'));
+const sistersYouth = courses.filter((c) => c.audience.includes('sisters-youth'));
+const kidsTeens = courses.filter((c) => c.audience.includes('kids-teens'));
+const archiveCourses = courses.filter((c) => c.audience.includes('archive') || !c.registrationOpen);
+---
+
+<BaseLayout
+  title="Courses"
+  description="Explore Qur'an, Tajweed, Hifdh, Tafsir, Marriage, and Islamic courses for Sisters, Youth, and Children."
+>
+  <section class="bg-navy text-cream py-16">
+    <div class="section-shell max-w-4xl">
+      <span class="text-xs font-accent font-bold uppercase tracking-widest text-gold">
+        Seeking Knowledge
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-display font-bold text-cream mt-2">
+        Courses for Every Stage of Faith
+      </h1>
+      <p class="mt-4 text-cream/85 text-base sm:text-lg leading-relaxed">
+        From Noorani Qaida and children’s character-building batches to Ibn Kathir Tafsir, Sahih Bukhari, and self-paced Hifdh—learn with qualified female instructors in a warm sisterhood.
+      </p>
+
+      <div class="mt-7 flex flex-wrap gap-2.5 text-xs sm:text-sm font-accent font-semibold">
+        <a href="#open-enrollment" class="px-4 py-2 rounded-full bg-gold text-navy-dark">Open Enrollment</a>
+        <a href="#sisters-youth" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/20 text-cream">Sisters & Youth</a>
+        <a href="#kids-teens" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/20 text-cream">Kids & Teens</a>
+        <a href="#archive" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/20 text-cream">Courses Archive</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open Enrollment -->
+  <section id="open-enrollment" class="py-14 bg-cream">
+    <div class="section-shell">
+      <div class="mb-8">
+        <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">Enroll Anytime</span>
+        <h2 class="text-2xl sm:text-3xl font-display font-bold text-navy mt-1">Open Enrollment (Self-Paced & Flexible)</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {openEnrollment.map((course) => (
+          <CourseCard course={course} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Sisters & Youth -->
+  <section id="sisters-youth" class="py-14 bg-ice">
+    <div class="section-shell">
+      <div class="mb-8">
+        <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">Women & Young Adults</span>
+        <h2 class="text-2xl sm:text-3xl font-display font-bold text-navy mt-1">Sisters & Youth Courses</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {sistersYouth.map((course) => (
+          <CourseCard course={course} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Kids & Teens -->
+  <section id="kids-teens" class="py-14 bg-sand/35">
+    <div class="section-shell">
+      <div class="mb-8">
+        <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">Planting Seeds of Faith</span>
+        <h2 class="text-2xl sm:text-3xl font-display font-bold text-navy mt-1">Kids & Pre-Teens Courses</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {kidsTeens.map((course) => (
+          <CourseCard course={course} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Archive -->
+  {archiveCourses.length > 0 && (
+    <section id="archive" class="py-14 bg-cream">
+      <div class="section-shell">
+        <div class="mb-8">
+          <span class="text-xs font-accent font-bold uppercase tracking-widest text-teal">Previous Cohorts & Waitlist</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-navy mt-1">Courses Archive</h2>
+          <p class="text-sm text-muted mt-1.5 max-w-2xl">
+            Past cohorts whose recordings or waitlist requests remain open when new batches launch.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {archiveCourses.map((course) => (
+            <CourseCard course={course} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Testimonials -->
+  <section class="py-14 bg-navy text-cream">
+    <div class="section-shell">
+      <h2 class="text-2xl sm:text-3xl font-display font-bold text-cream mb-8 text-center">
+        Student & Parent Reflections
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {testimonials.map((t) => (
+          <blockquote class="bg-white/8 border border-white/15 rounded-2xl p-5">
+            <p class="text-sm text-cream/90 italic leading-relaxed">“{t.quote}”</p>
+            <footer class="mt-4 text-xs">
+              <span class="font-bold text-gold">{t.name}</span> · <span class="text-cream/70">{t.role}</span>
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

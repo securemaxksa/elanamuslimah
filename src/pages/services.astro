@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getServices } from '../lib/sanity';
+
+const services = await getServices();
+---
+
+<BaseLayout
+  title="Services & Community Circles"
+  description="Islamic counselling, 1-on-1 Qur'an tutoring, Fajr & Tahajjud Buddies, Qur'an Buddies, and Ahsan Amal Sadaqah Jariyah."
+>
+  <section class="bg-navy text-cream py-16">
+    <div class="section-shell max-w-4xl">
+      <span class="text-xs font-accent font-bold uppercase tracking-widest text-gold">
+        Empowering Your Journey
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-display font-bold text-cream mt-2">
+        Services, Counselling & Buddies Circles
+      </h1>
+      <p class="mt-4 text-cream/85 text-base sm:text-lg leading-relaxed">
+        Beyond classes, Élana Muslimah offers confidential Islamic counselling, 1-on-1 Qur’an tutoring, spiritual accountability circles, and Sadaqah Jariyah initiatives.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-cream">
+    <div class="section-shell grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+      {services.map((service) => (
+        <article class="bg-white rounded-2xl border border-navy/10 overflow-hidden shadow-sm flex flex-col">
+          <div class="relative aspect-[16/10] bg-sand/40">
+            <img
+              src={service.imageUrl}
+              alt={service.title}
+              width="900"
+              height="560"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+            {service.badge && (
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-accent font-bold bg-cream/95 text-navy shadow-sm">
+                {service.badge}
+              </span>
+            )}
+          </div>
+
+          <div class="p-6 flex-1 flex flex-col">
+            <h2 class="font-display font-bold text-xl text-navy">{service.title}</h2>
+            <p class="text-xs font-accent font-semibold text-teal mt-1">{service.tagline}</p>
+            <p class="text-sm text-muted mt-3 leading-relaxed flex-1">{service.description}</p>
+            <a
+              href={service.ctaHref}
+              class="mt-5 block w-full text-center bg-navy hover:bg-navy-soft text-cream font-accent font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors"
+            >
+              {service.ctaLabel}
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

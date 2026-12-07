@@ -1,0 +1,77 @@
+---
+import type { EventItem } from '../lib/types';
+
+interface Props {
+  event: EventItem;
+}
+
+const { event } = Astro.props;
+const registerUrl = `/register?type=event&program=${encodeURIComponent(event.title)}&slug=${encodeURIComponent(event.slug)}`;
+---
+
+<article class="bg-white rounded-2xl border border-navy/10 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+  <div class="relative aspect-[16/10] bg-sand/40 overflow-hidden">
+    <img
+      src={event.imageUrl}
+      alt={event.title}
+      width="900"
+      height="560"
+      loading="lazy"
+      class="w-full h-full object-cover"
+    />
+    <span
+      class:list={[
+        'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-accent font-bold shadow-sm',
+        event.eventType === 'meet-greet'
+          ? 'bg-gold text-navy-dark'
+          : 'bg-teal text-white',
+      ]}
+    >
+      {event.eventType === 'meet-greet' ? 'In-Person Meet & Greet' : 'Online Workshop'}
+    </span>
+    {event.feeLabel && (
+      <span class="absolute bottom-3 right-3 px-3 py-1 rounded-full text-xs font-accent font-semibold bg-navy/90 text-cream">
+        {event.feeLabel}
+      </span>
+    )}
+  </div>
+
+  <div class="p-5 sm:p-6 flex-1 flex flex-col">
+    <div class="text-xs font-accent font-semibold text-teal">
+      {event.dateLabel} · {event.timeLabel}
+    </div>
+    <h3 class="font-display font-bold text-lg text-navy mt-1.5">{event.title}</h3>
+    <p class="text-sm text-muted mt-2.5 leading-relaxed flex-1">{event.summary}</p>
+
+    {event.highlights && event.highlights.length > 0 && (
+      <ul class="mt-3 space-y-1 text-xs text-ink/80">
+        {event.highlights.slice(0, 3).map((item) => (
+          <li class="flex items-start gap-2">
+            <span class="text-gold font-bold">•</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="mt-4 pt-4 border-t border-navy/10 text-xs text-muted flex flex-wrap justify-between gap-2">
+      <span>📍 {event.venueOrMode}</span>
+      {event.audience && <span>👥 {event.audience}</span>}
+    </div>
+
+    <div class="mt-5">
+      {event.registrationOpen ? (
+        <a
+          href={registerUrl}
+          class="block w-full text-center bg-navy hover:bg-navy-soft text-cream font-accent font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors"
+        >
+          Register for Event
+        </a>
+      ) : (
+        <span class="block w-full text-center bg-ice text-muted font-accent font-semibold text-sm py-2.5 px-4 rounded-xl">
+          Archived Event
+        </span>
+      )}
+    </div>
+  </div>
+</article>

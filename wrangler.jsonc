@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elana-muslimah",
+  "compatibility_date": "2026-01-01",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "elana-muslimah-db",
+      "database_id": "eea90f4a-9b6d-4385-86ba-ec8d74ebaf61"
+    }
+  ]
+}

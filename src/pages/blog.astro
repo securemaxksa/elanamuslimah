@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBlogPosts } from '../lib/sanity';
+
+const posts = await getBlogPosts();
+---
+
+<BaseLayout
+  title="Blog & Reflections"
+  description="Islamic self-reflections, Tadabbur notes, and spiritual reminders from the Élana Muslimah community."
+>
+  <section class="bg-navy text-cream py-16">
+    <div class="section-shell max-w-4xl">
+      <span class="text-xs font-accent font-bold uppercase tracking-widest text-gold">
+        Reflections & Articles
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-display font-bold text-cream mt-2">
+        Blog & News
+      </h1>
+      <p class="mt-4 text-cream/85 text-base sm:text-lg leading-relaxed">
+        Heartfelt Tadabbur, healing reflections, and community reminders rooted in the Qur’an and Sunnah.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-cream">
+    <div class="section-shell grid grid-cols-1 md:grid-cols-2 gap-8">
+      {posts.map((post) => (
+        <article class="bg-white rounded-2xl border border-navy/10 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+          <a href={`/blog/${post.slug}`} class="block aspect-[16/9] bg-sand/40 overflow-hidden">
+            <img
+              src={post.imageUrl}
+              alt={post.title}
+              width="900"
+              height="506"
+              loading="lazy"
+              class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+            />
+          </a>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-center gap-3 text-xs font-accent text-teal font-semibold">
+              <span>{post.category}</span>
+              <span>·</span>
+              <time datetime={post.publishedAt}>{post.publishedAt}</time>
+            </div>
+            <h2 class="font-display font-bold text-xl text-navy mt-2">
+              <a href={`/blog/${post.slug}`} class="hover:text-teal transition-colors">
+                {post.title}
+              </a>
+            </h2>
+            <p class="text-sm text-muted mt-3 leading-relaxed flex-1">{post.excerpt}</p>
+            <a
+              href={`/blog/${post.slug}`}
+              class="mt-5 inline-flex items-center gap-1.5 text-sm font-accent font-bold text-navy hover:text-teal"
+            >
+              Read Reflection &rarr;
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

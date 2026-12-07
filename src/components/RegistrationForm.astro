@@ -1,0 +1,288 @@
+---
+interface ProgramOption {
+  type: 'course' | 'event' | 'service';
+  slug: string;
+  title: string;
+  tracks?: string[];
+}
+
+interface Props {
+  programs: ProgramOption[];
+  whatsappUrl: string;
+}
+
+const { programs, whatsappUrl } = Astro.props;
+---
+
+<div class="bg-white rounded-3xl border border-navy/10 shadow-sm p-6 sm:p-10">
+  <form id="registration-form" class="space-y-5" novalidate>
+    <!-- Honeypot anti-spam field -->
+    <input type="text" name="website_url" tabindex="-1" autocomplete="off" class="hidden" />
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label for="program_type" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          Registration For *
+        </label>
+        <select
+          id="program_type"
+          name="program_type"
+          required
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        >
+          <option value="course">Course</option>
+          <option value="event">Event / Workshop</option>
+          <option value="service">Service / Buddies Circle</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="program_select" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          Select Program *
+        </label>
+        <select
+          id="program_select"
+          name="program_slug"
+          required
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        >
+          {programs.map((p) => (
+            <option value={p.slug} data-type={p.type} data-title={p.title}>
+              [{p.type === 'event' ? 'Event' : p.type === 'service' ? 'Service' : 'Course'}] {p.title}
+            </option>
+          ))}
+        </select>
+        <input type="hidden" id="program_title" name="program_title" value={programs[0]?.title || ''} />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label for="full_name" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          Full Name (Sister / Child & Parent) *
+        </label>
+        <input
+          id="full_name"
+          name="full_name"
+          type="text"
+          required
+          placeholder="e.g., Aisha Fatima"
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        />
+      </div>
+
+      <div>
+        <label for="email" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          Email Address *
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          placeholder="you@example.com"
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div>
+        <label for="phone" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          WhatsApp / Phone Number *
+        </label>
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          required
+          placeholder="+91 98765 43210"
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        />
+      </div>
+
+      <div>
+        <label for="age_group" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          Age Group
+        </label>
+        <select
+          id="age_group"
+          name="age_group"
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        >
+          <option value="Kids (4–8 yrs)">Kids (4–8 yrs)</option>
+          <option value="Pre-Teens (9–13 yrs)">Pre-Teens (9–13 yrs)</option>
+          <option value="Youth (14–24 yrs)">Youth (14–24 yrs)</option>
+          <option value="Adult Sister (25+)" selected>Adult Sister (25+)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="city_country" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          City & Country / Timezone
+        </label>
+        <input
+          id="city_country"
+          name="city_country"
+          type="text"
+          placeholder="e.g., Bangalore, India (IST)"
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label for="preferred_track" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          Preferred Batch / Language Track (if applicable)
+        </label>
+        <input
+          id="preferred_track"
+          name="preferred_track"
+          type="text"
+          placeholder="e.g., English / Urdu / Morning Slot"
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        />
+      </div>
+
+      <div>
+        <label for="notes" class="block text-sm font-accent font-semibold text-navy mb-1.5">
+          Questions or Notes
+        </label>
+        <input
+          id="notes"
+          name="notes"
+          type="text"
+          placeholder="Any learning goals or questions for the teacher"
+          class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+        />
+      </div>
+    </div>
+
+    <div id="form-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3"></div>
+
+    <button
+      id="submit-btn"
+      type="submit"
+      class="w-full sm:w-auto bg-navy hover:bg-navy-soft text-cream font-accent font-bold text-base px-8 py-3.5 rounded-full shadow-sm transition-all cursor-pointer disabled:opacity-60"
+    >
+      Submit Registration
+    </button>
+  </form>
+
+  <div id="form-success" class="hidden text-center py-8 space-y-4">
+    <div class="w-14 h-14 mx-auto rounded-full bg-teal/15 text-teal flex items-center justify-center text-2xl font-bold">
+      ✓
+    </div>
+    <h3 class="font-display font-bold text-2xl text-navy">Jazakillahu Khayran! Registration Received</h3>
+    <p id="success-message" class="text-muted max-w-lg mx-auto text-sm leading-relaxed">
+      We have recorded your registration. Our coordinator team will reach out via WhatsApp or email with session details and joining instructions.
+    </p>
+    <div class="pt-3 flex flex-wrap justify-center gap-3">
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 bg-teal hover:bg-teal/90 text-white font-accent font-semibold text-sm px-6 py-3 rounded-full"
+      >
+        Join Elana WhatsApp Community
+      </a>
+      <button
+        id="reset-form-btn"
+        type="button"
+        class="inline-flex items-center gap-2 bg-sand hover:bg-sand/80 text-navy font-accent font-semibold text-sm px-6 py-3 rounded-full cursor-pointer"
+      >
+        Register for Another Program
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('registration-form') as HTMLFormElement | null;
+  const typeSelect = document.getElementById('program_type') as HTMLSelectElement | null;
+  const progSelect = document.getElementById('program_select') as HTMLSelectElement | null;
+  const progTitleInput = document.getElementById('program_title') as HTMLInputElement | null;
+  const errorBox = document.getElementById('form-error');
+  const successBox = document.getElementById('form-success');
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+  const resetBtn = document.getElementById('reset-form-btn');
+
+  function syncSelectedTitle() {
+    if (!progSelect || !progTitleInput || !typeSelect) return;
+    const opt = progSelect.selectedOptions[0];
+    if (opt) {
+      progTitleInput.value = opt.dataset.title || opt.textContent || '';
+      if (opt.dataset.type) {
+        typeSelect.value = opt.dataset.type;
+      }
+    }
+  }
+
+  // Pre-select from query parameters (?type=event&slug=...&program=...)
+  const params = new URLSearchParams(window.location.search);
+  const qType = params.get('type');
+  const qSlug = params.get('slug');
+  const qProgram = params.get('program');
+
+  if (progSelect) {
+    const options = Array.from(progSelect.options);
+    const match = options.find(
+      (o) =>
+        (qSlug && o.value === qSlug) ||
+        (qProgram && (o.dataset.title || '').toLowerCase() === qProgram.toLowerCase())
+    );
+    if (match) {
+      progSelect.value = match.value;
+    } else if (qType && typeSelect) {
+      const firstOfType = options.find((o) => o.dataset.type === qType);
+      if (firstOfType) progSelect.value = firstOfType.value;
+    }
+    syncSelectedTitle();
+    progSelect.addEventListener('change', syncSelectedTitle);
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !submitBtn) return;
+
+    errorBox?.classList.add('hidden');
+    if (!form.reportValidity()) return;
+
+    syncSelectedTitle();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Unable to submit registration right now.');
+      }
+      form.classList.add('hidden');
+      successBox?.classList.remove('hidden');
+    } catch (err: any) {
+      if (errorBox) {
+        errorBox.textContent = err?.message || 'Something went wrong. Please try again.';
+        errorBox.classList.remove('hidden');
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Registration';
+    }
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    form?.reset();
+    syncSelectedTitle();
+    successBox?.classList.add('hidden');
+    form?.classList.remove('hidden');
+  });
+</script>

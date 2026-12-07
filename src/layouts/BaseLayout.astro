@@ -1,0 +1,256 @@
+---
+import '../styles/global.css';
+import { getSiteSettings } from '../lib/sanity';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = 'Élana Muslimah — An Online Islamic Institute for Women and Children rooted in the Qur’an and authentic Sunnah.',
+  ogImage = '/images/hero-sisterhood.webp',
+} = Astro.props;
+
+const settings = await getSiteSettings();
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Courses', href: '/courses' },
+  { label: 'Events', href: '/events' },
+  { label: 'Services', href: '/services' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | {settings.instituteName}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} | ${settings.instituteName}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/webp" href="/images/logo.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@500;600;700&family=Roboto:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen flex flex-col bg-cream text-ink antialiased">
+    {settings.announcementBar?.enabled && settings.announcementBar.text && (
+      <div class="bg-navy text-cream text-xs sm:text-sm py-2 px-4 text-center font-accent">
+        <a href={settings.announcementBar.href} class="hover:underline inline-flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-gold"></span>
+          <span>{settings.announcementBar.text}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    )}
+
+    <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-navy/10">
+      <div class="section-shell h-20 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-3 group shrink-0">
+          <img
+            src="/images/logo.webp"
+            alt="Élana Muslimah — Online Islamic Institute"
+            width="145"
+            height="55"
+            class="h-12 w-auto object-contain transition-transform group-hover:scale-105"
+          />
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+          {navLinks.map((link) => {
+            const active =
+              link.href === '/'
+                ? currentPath === '/'
+                : currentPath.startsWith(link.href);
+            return (
+              <a
+                href={link.href}
+                class:list={[
+                  'px-3.5 py-2 rounded-full text-sm font-accent font-semibold transition-colors',
+                  active
+                    ? 'bg-navy text-cream'
+                    : 'text-ink/80 hover:text-navy hover:bg-sand/60',
+                ]}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <a
+            href="/register"
+            class="hidden sm:inline-flex items-center gap-1.5 bg-navy hover:bg-navy-soft text-cream font-accent font-semibold text-sm px-4 py-2.5 rounded-full shadow-sm transition-all"
+          >
+            Enroll Now
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            class="lg:hidden p-2.5 rounded-xl border border-navy/15 text-navy hover:bg-sand/60"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile drawer -->
+      <div
+        id="mobile-menu"
+        class="hidden lg:hidden border-t border-navy/10 bg-cream px-5 py-4 space-y-1.5"
+      >
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="block px-3 py-2.5 rounded-xl font-accent font-semibold text-navy hover:bg-sand/70"
+          >
+            {link.label}
+          </a>
+        ))}
+        <a
+          href="/register"
+          class="block text-center mt-3 bg-navy text-cream font-accent font-semibold py-2.5 rounded-xl"
+        >
+          Enroll / Register Now
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="bg-navy-dark text-cream/90 mt-20">
+      <div class="section-shell py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <img
+              src="/images/logo.webp"
+              alt="Élana Muslimah"
+              width="110"
+              height="42"
+              loading="lazy"
+              class="h-10 w-auto bg-cream/95 rounded-lg p-1"
+            />
+            <span class="font-display font-bold text-lg text-cream">
+              {settings.instituteName}
+            </span>
+          </div>
+          <p class="text-sm text-cream/75 leading-relaxed">
+            An Online Islamic Institute for Women and Children following the Qur’an and authentic Sunnah. Nurturing faith, authentic knowledge, and sisterhood.
+          </p>
+          <p class="text-xs text-gold font-accent">{settings.headquarters}</p>
+        </div>
+
+        <div>
+          <h3 class="font-display font-semibold text-sm uppercase tracking-wider text-gold mb-4">
+            Programs
+          </h3>
+          <ul class="space-y-2.5 text-sm text-cream/80">
+            <li><a href="/courses#sisters-youth" class="hover:text-cream transition-colors">Sisters & Youth Courses</a></li>
+            <li><a href="/courses#kids-teens" class="hover:text-cream transition-colors">Kids & Pre-Teens</a></li>
+            <li><a href="/courses#open-enrollment" class="hover:text-cream transition-colors">Open Enrollment</a></li>
+            <li><a href="/events" class="hover:text-cream transition-colors">Events & Meet & Greet</a></li>
+            <li><a href="/services" class="hover:text-cream transition-colors">Counselling & Buddies</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-display font-semibold text-sm uppercase tracking-wider text-gold mb-4">
+            Institute
+          </h3>
+          <ul class="space-y-2.5 text-sm text-cream/80">
+            <li><a href="/about" class="hover:text-cream transition-colors">About Us & Founder</a></li>
+            <li><a href="/blog" class="hover:text-cream transition-colors">Reflections & Blog</a></li>
+            <li><a href="/register" class="hover:text-cream transition-colors">Course & Event Registration</a></li>
+            <li><a href="/contact" class="hover:text-cream transition-colors">Contact & Enquiries</a></li>
+            <li>
+              <a href="/admin" class="hover:text-gold transition-colors text-cream/65">
+                Team Admin Login
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-display font-semibold text-sm uppercase tracking-wider text-gold mb-4">
+            Connect With Us
+          </h3>
+          <div class="space-y-1.5 text-sm text-cream/85">
+            <p>
+              <a href={`mailto:${settings.email}`} class="hover:text-gold transition-colors">
+                {settings.email}
+              </a>
+            </p>
+            {settings.phones.map((phone) => (
+              <p>
+                <a href={`tel:${phone.replace(/\s+/g, '')}`} class="hover:text-gold transition-colors">
+                  {phone}
+                </a>
+              </p>
+            ))}
+          </div>
+          <div class="pt-2 flex flex-wrap gap-2.5">
+            <a
+              href={settings.whatsappCommunityUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 bg-teal hover:bg-teal/90 text-white text-xs font-accent font-semibold px-3.5 py-2 rounded-full transition-colors"
+            >
+              WhatsApp Group
+            </a>
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-cream text-xs font-accent font-semibold px-3.5 py-2 rounded-full transition-colors"
+            >
+              Instagram
+            </a>
+            <a
+              href={settings.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-cream text-xs font-accent font-semibold px-3.5 py-2 rounded-full transition-colors"
+            >
+              Facebook
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 py-5 text-center text-xs text-cream/60 px-4">
+        © {new Date().getFullYear()} {settings.instituteName} Institute. All rights reserved.
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      btn?.addEventListener('click', () => {
+        const isOpen = !menu?.classList.contains('hidden');
+        menu?.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!isOpen));
+      });
+    </script>
+  </body>
+</html>
