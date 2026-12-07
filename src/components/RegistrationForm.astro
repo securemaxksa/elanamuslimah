@@ -9,9 +9,10 @@ interface ProgramOption {
 interface Props {
   programs: ProgramOption[];
   whatsappUrl: string;
+  defaultSlug?: string;
 }
 
-const { programs, whatsappUrl } = Astro.props;
+const { programs, whatsappUrl, defaultSlug } = Astro.props;
 ---
 
 <div class="bg-white rounded-3xl border border-navy/10 shadow-sm p-6 sm:p-10">
@@ -47,12 +48,22 @@ const { programs, whatsappUrl } = Astro.props;
           class="w-full rounded-xl border border-navy/20 bg-cream/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-navy"
         >
           {programs.map((p) => (
-            <option value={p.slug} data-type={p.type} data-title={p.title}>
+            <option
+              value={p.slug}
+              data-type={p.type}
+              data-title={p.title}
+              selected={p.slug === defaultSlug}
+            >
               [{p.type === 'event' ? 'Event' : p.type === 'service' ? 'Service' : 'Course'}] {p.title}
             </option>
           ))}
         </select>
-        <input type="hidden" id="program_title" name="program_title" value={programs[0]?.title || ''} />
+        <input
+          type="hidden"
+          id="program_title"
+          name="program_title"
+          value={programs.find((p) => p.slug === defaultSlug)?.title || programs[0]?.title || ''}
+        />
       </div>
     </div>
 

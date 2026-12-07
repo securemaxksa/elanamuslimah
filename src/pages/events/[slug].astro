@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RegistrationForm from '../../components/RegistrationForm.astro';
+import { getEvents, getSiteSettings } from '../../lib/sanity';
+import type { EventItem } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const events = await getEvents();
+  return events.map((event) => ({
+    params: { slug: event.slug },
+    props: { event },
+  }));
+}
+
+interface Props {
+  event: EventItem;
+}
+
+const { event } = Astro.props;
+const settings = await getSiteSettings();
+---
+
+<BaseLayout title={event.title} description={event.summary} ogImage={event.imageUrl}>
+  <section class="bg-navy text-cream py-12 sm:py-16">
+    <div class="section-shell max-w-5xl">
+      <a href="/events" class="inline-flex items-center gap-1.5 text-sm font-accent font-semibold text-gold hover:underline mb-5">
+        &larr; All Events & Gatherings
+      </a>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span
+            class:list={[
+              'inline-block px-3.5 py-1 rounded-full text-xs font-accent font-bold',
+              event.eventType === 'meet-greet' ? 'bg-gold text-navy-dark' : 'bg-teal text-white',
+            ]}
+          >
+            {event.eventType === 'meet-greet' ? 'In-Person Meet & Greet' : 'Online Workshop / Session'}
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-display font-bold text-cream leading-tight">
+            {event.title}
+          </h1>
+          <p class="text-cream/85 text-base leading-relaxed">{event.summary}</p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <img
+            src={event.imageUrl}
+            alt={event.title}
+            width="900"
+            height="560"
+            class="w-full h-64 sm:h-72 object-cover rounded-3xl border-4 border-white/15 shadow-lg"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 bg-cream">
+    <div class="section-shell max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-3xl border border-navy/10 p-6 shadow-sm space-y-4">
+          <h2 class="font-display font-bold text-xl text-navy">Event Details</h2>
+          <dl class="space-y-3 text-sm">
+            <div>
+              <dt class="text-xs font-accent text-muted uppercase">Date</dt>
+              <dd class="font-semibold text-navy">{event.dateLabel}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-accent text-muted uppercase">Time</dt>
+              <dd class="font-semibold text-navy">{event.timeLabel}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-accent text-muted uppercase">Location / Mode</dt>
+              <dd class="font-semibold text-navy">{event.venueOrMode}</dd>
+            </div>
+            {event.speaker && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Speaker / Host</dt>
+                <dd class="font-semibold text-navy">{event.speaker}</dd>
+              </div>
+            )}
+            {event.audience && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Audience</dt>
+                <dd class="font-semibold text-navy">{event.audience}</dd>
+              </div>
+            )}
+            {event.feeLabel && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Fee</dt>
+                <dd class="font-semibold text-teal">{event.feeLabel}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-navy/10 p-6 shadow-sm space-y-3">
+          <h2 class="font-display font-bold text-lg text-navy">About This Event</h2>
+          <p class="text-sm text-muted leading-relaxed">{event.description}</p>
+          {event.highlights && event.highlights.length > 0 && (
+            <ul class="pt-2 space-y-1.5 text-sm text-ink/85">
+              {event.highlights.map((h) => (
+                <li class="flex items-start gap-2">
+                  <span class="text-gold font-bold">•</span>
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        {event.registrationOpen ? (
+          <div class="space-y-3">
+            <h2 class="font-display font-bold text-2xl text-navy">Register for This Event</h2>
+            <RegistrationForm
+              programs={[{ type: 'event', slug: event.slug, title: event.title }]}
+              whatsappUrl={event.whatsappGroupUrl || settings.whatsappCommunityUrl}
+              defaultSlug={event.slug}
+            />
+          </div>
+        ) : (
+          <div class="bg-white rounded-3xl border border-navy/10 p-8 text-center space-y-4">
+            <h2 class="font-display font-bold text-2xl text-navy">Registration Closed</h2>
+            <p class="text-sm text-muted">
+              This event has concluded or seats are currently filled. Join our WhatsApp community to be notified when the next edition opens.
+            </p>
+            <a
+              href={settings.whatsappCommunityUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block bg-teal text-white font-accent font-semibold text-sm px-6 py-3 rounded-full"
+            >
+              Join WhatsApp Community
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

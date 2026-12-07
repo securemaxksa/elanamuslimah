@@ -31,6 +31,7 @@ Assalamu alaikum! This guide explains how your team can update website sliders, 
    * Fill in **Date**, **Time**, **Venue or Mode**, **Speaker**, **Audience**, and **Fee Badge** (optional).
    * Upload the **Event Flyer / Cover Image** and write a short summary.
 3. Make sure **Show as Upcoming Event?** and **Registration Open?** are switched **ON**, then click **Publish**.
+   * **Shareable Page:** Every event automatically gets its own dedicated page at `elanamuslimah.org/events/<your-slug>` (with full details and its own registration form) that you can share directly on WhatsApp and Instagram!
 4. **When seats are full or the event ends:** Open the event, switch **Registration Open?** (or **Show as Upcoming Event?**) **OFF**, and click **Publish**.
 
 ---

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RegistrationForm from '../../components/RegistrationForm.astro';
+import { getCourses, getSiteSettings } from '../../lib/sanity';
+import type { CourseItem } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const courses = await getCourses();
+  return courses.map((course) => ({
+    params: { slug: course.slug },
+    props: { course },
+  }));
+}
+
+interface Props {
+  course: CourseItem;
+}
+
+const { course } = Astro.props;
+const settings = await getSiteSettings();
+---
+
+<BaseLayout title={course.title} description={course.summary} ogImage={course.imageUrl}>
+  <section class="bg-navy text-cream py-12 sm:py-16">
+    <div class="section-shell max-w-5xl">
+      <a href="/courses" class="inline-flex items-center gap-1.5 text-sm font-accent font-semibold text-gold hover:underline mb-5">
+        &larr; All Courses
+      </a>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            {course.trackLabels.map((tag) => (
+              <span class="px-3 py-1 rounded-full text-xs font-accent font-bold bg-gold/20 border border-gold/40 text-gold">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-display font-bold text-cream leading-tight">
+            {course.title}
+          </h1>
+          {course.subtitle && (
+            <p class="text-gold font-accent font-semibold text-sm sm:text-base">{course.subtitle}</p>
+          )}
+          <p class="text-cream/85 text-base leading-relaxed">{course.summary}</p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <img
+            src={course.imageUrl}
+            alt={course.title}
+            width="900"
+            height="560"
+            class="w-full h-64 sm:h-72 object-cover rounded-3xl border-4 border-white/15 shadow-lg"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 bg-cream">
+    <div class="section-shell max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-3xl border border-navy/10 p-6 shadow-sm space-y-4">
+          <h2 class="font-display font-bold text-xl text-navy">Course Overview</h2>
+          <dl class="space-y-3 text-sm">
+            <div>
+              <dt class="text-xs font-accent text-muted uppercase">Duration</dt>
+              <dd class="font-semibold text-navy">{course.duration}</dd>
+            </div>
+            {course.schedule && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Schedule</dt>
+                <dd class="font-semibold text-navy">{course.schedule}</dd>
+              </div>
+            )}
+            {course.ageGroup && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Audience</dt>
+                <dd class="font-semibold text-navy">{course.ageGroup}</dd>
+              </div>
+            )}
+            {course.language && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Language</dt>
+                <dd class="font-semibold text-navy">{course.language}</dd>
+              </div>
+            )}
+            {course.instructor && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Instructor</dt>
+                <dd class="font-semibold text-navy">{course.instructor}</dd>
+              </div>
+            )}
+            {course.feeLabel && (
+              <div>
+                <dt class="text-xs font-accent text-muted uppercase">Fee</dt>
+                <dd class="font-semibold text-teal">{course.feeLabel}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-navy/10 p-6 shadow-sm space-y-3">
+          <h2 class="font-display font-bold text-lg text-navy">Full Details</h2>
+          <p class="text-sm text-muted leading-relaxed">{course.description}</p>
+          {course.tracks && course.tracks.length > 0 && (
+            <div class="pt-2">
+              <p class="text-xs font-accent font-bold uppercase text-navy mb-1.5">Available Tracks / Timings</p>
+              <ul class="space-y-1 text-sm text-ink/85">
+                {course.tracks.map((tr) => (
+                  <li class="flex items-start gap-2">
+                    <span class="text-gold font-bold">•</span>
+                    <span>{tr}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-3">
+        <h2 class="font-display font-bold text-2xl text-navy">
+          {course.registrationOpen ? 'Enroll in This Course' : 'Join Next Batch Waitlist'}
+        </h2>
+        <RegistrationForm
+          programs={[{ type: 'course', slug: course.slug, title: course.title, tracks: course.tracks }]}
+          whatsappUrl={course.whatsappGroupUrl || settings.whatsappCommunityUrl}
+          defaultSlug={course.slug}
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
